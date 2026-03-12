@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Purplex - Frog Frenzy</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: lightblue;
+      font-family: Arial, sans-serif;
+    }
+
+    canvas {
+      background-color: lightgreen;
+      border: 2px solid black;
+    }
+
+    .info {
+      margin: 10px;
+      font-size: 18px;
+    }
+
+    .leaderboard {
+      margin-top: 20px;
+      padding: 10px;
+      border: 1px solid black;
+      background-color: white;
+      width: 300px;
+    }
+
+    .leaderboard h2 {
+      margin: 0 0 10px 0;
+      font-size: 20px;
+    }
+
+    .announcement {
+      margin-top: 20px;
+      font-size: 22px;
+      color: red;
+      font-weight: bold;
+    }
+
+    /* Static image in the bottom-right corner */
+    .static-image {
+      position: fixed;
+      bottom: 10px;
+      right: 10px;
+      width: 100px;
+      height: auto;
+    }
+
+    /* Sarcastic message box */
+    .sarcastic-message {
+      position: fixed;
+      bottom: 40px; /* Adjust the position on the screen */
+      right: 20px;
+      background-color: rgba(255, 255, 255, 0.8);
+      padding: 10px;
+      border: 1px solid black;
+      font-size: 16px;
+      color: #ff0000;
+      font-weight: bold;
+      visibility: hidden; /* Initially hidden */
+      z-index: 101;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Purplex - Frog Frenzy</h1>
+  </header>
+  <div class="info" id="timer">Time: 30</div>
+  <div class="info" id="score">Score: 0</div>
+  <canvas id="gameCanvas" width="800" height="500"></canvas>
+  <div class="leaderboard" id="leaderboard">
+    <h2>Leaderboard</h2>
+    <ol id="leaderboardList"></ol>
+  </div>
+  <div class="announcement" id="announcement"></div>
+
+  <!-- Static image -->
+  <style>
+    .static-image {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 200px; /* Adjust width */
+      height: auto; /* Maintain aspect ratio */
+      z-index: 100;
+    }
+  </style>
+  <img src="img/Subject.png" alt="Static Decorative" class="static-image">
+  
+
+  <!-- Sarcastic message -->
+  <div id="sarcasticMessage" class="sarcastic-message"></div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const timerElement = document.getElementById('timer');
+    const scoreElement = document.getElementById('score');
+    const leaderboardElement = document.getElementById('leaderboardList');
+    const announcementElement = document.getElementById('announcement');
+    const sarcasticMessageElement = document.getElementById('sarcasticMessage');
+
+    let timeLeft = 30;
+    let score = 0;
+    let insects = [];
+    let spawnSpeed = 2000;
+    const leaderboard = [];
+
+    const frogImage = new Image();
+    frogImage.src = 'img/frog.png';
+
+    const insectImage = new Image();
+    insectImage.src = 'img/insect.png';
+
+    frogImage.onload = () => {
+      ctx.drawImage(frogImage, 350, 400, 100, 100);
+    };
+
+    function updateTimer() {
+      if (timeLeft > 0) {
+        timeLeft--;
+        timerElement.textContent = `Time: ${timeLeft}`;
+        setTimeout(updateTimer, 1000);
+      } else {
+        endGame();
+      }
+    }
+
+    function spawnInsect() {
+      if (timeLeft > 0) {
+        const x = Math.random() * (canvas.width - 30) + 15;
+        const y = Math.random() * (canvas.height - 150) + 15;
+
+        insects.push({ x, y });
+
+        setTimeout(spawnInsect, spawnSpeed);
+        spawnSpeed = Math.max(500, spawnSpeed - 100);
+      }
+    }
+
+    function drawInsects() {
+      insects.forEach((insect) => {
+        ctx.drawImage(insectImage, insect.x - 15, insect.y - 15, 30, 30);
+      });
+    }
+
+    // Sarcastic messages
+    const sarcasticMessages = [
+      "Nice try diddy, but no insect was harmed.",
+      "Wow, you missed! Great job!",
+      "It's almost like you're trying to miss.",
+      "I bet that insect is laughing at you!",
+      "Maybe the frog's tongue isn't the problem.",
+    ];
+    
+    function extendTongue(event) {
+      const rect = canvas.getBoundingClientRect();
+      const mouseX = event.clientX - rect.left;
+      const mouseY = event.clientY - rect.top;
+
+      // Draw the tongue
+      ctx.save();
+      ctx.strokeStyle = 'red';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(400, 450); // Starting point of the tongue
+      ctx.lineTo(mouseX, mouseY); // Target point of the tongue
+      ctx.stroke();
+
+      // Check for insect hit
+      const hitIndex = insects.findIndex(
+        (insect) =>
+          mouseX > insect.x - 15 &&
+          mouseX < insect.x + 15 &&
+          mouseY > insect.y - 15 &&
+          mouseY < insect.y + 15
+      );
+
+      if (hitIndex !== -1) {
+        insects.splice(hitIndex, 1);
+        score++;
+        scoreElement.textContent = `Score: ${score}`;
+      } else {
+        // Display sarcastic message if miss
+        const message = sarcasticMessages[Math.floor(Math.random() * sarcasticMessages.length)];
+        sarcasticMessageElement.textContent = message;
+        sarcasticMessageElement.style.visibility = 'visible';
+
+        // Hide the message after 2 seconds
+        setTimeout(() => {
+          sarcasticMessageElement.style.visibility = 'hidden';
+        }, 2000);
+      }
+
+      setTimeout(() => {
+        ctx.restore();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(frogImage, 350, 400, 100, 100);
+        drawInsects();
+      }, 300); // Longer delay to make the tongue more visible
+    }
+
+    function updateLeaderboard() {
+      leaderboardElement.innerHTML = '';
+      leaderboard.slice(0, 5).forEach((score, index) => {
+        const listItem = document.createElement('li');
+        listItem.textContent = `${index + 1}. ${score}`;
+        leaderboardElement.appendChild(listItem);
+      });
+    }
+
+    function endGame() {
+      leaderboard.push(score);
+      leaderboard.sort((a, b) => b - a);
+
+      updateLeaderboard();
+
+      announcementElement.textContent = `Game Over! Your Score: ${score}`;
+
+      setTimeout(() => {
+        announcementElement.textContent = '';
+        timeLeft = 30;
+        score = 0;
+        insects = [];
+        spawnSpeed = 2000;
+        timerElement.textContent = `Time: ${timeLeft}`;
+        scoreElement.textContent = `Score: ${score}`;
+        updateTimer();
+        spawnInsect();
+      }, 5000);
+    }
+
+    canvas.addEventListener('click', extendTongue);
+
+    function gameLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(frogImage, 350, 400, 100, 100);
+      drawInsects();
+      requestAnimationFrame(gameLoop);
+    }
+    function speakPage(sarcasticMessages) {
+      responsiveVoice.speak(sarcasticMessages, "UK English Male");
+    }
+    updateTimer();
+    spawnInsect();
+    gameLoop();
+  </script>
+</body>
+</html>

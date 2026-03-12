@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purplex</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #eae6f9;
+            display: flex;
+            height: 100vh;
+            flex-direction: column;
+        }
+
+        /* Preloader Styles */
+        .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            visibility: hidden; /* Hidden by default */
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3; /* Light gray */
+            border-top: 4px solid #6a0dad; /* Purple color */
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #6a0dad;
+            color: white;
+            padding: 10px 20px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8em;
+        }
+
+        .login-options {
+            display: flex;
+            gap: 15px;
+        }
+
+        .login-options a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            background-color: #8e2ec2;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+
+        .login-options a:hover {
+            background-color: #b19cd9;
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: flex;
+            flex: 1;
+        }
+
+        /* Circular Menu Container */
+        .menu-container {
+            width: 240px;
+            background-color: #d9b3ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .circular-menu-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 5px solid #6a0dad;
+            background-color: #b19cd9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .circular-menu {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform: rotate(0deg);
+            transition: transform 0.5s ease;
+        }
+
+        .menu-item {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background-color: #6a0dad;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 50px;
+            font-weight: bold;
+            transform-origin: center;
+            cursor: pointer;
+        }
+
+        .menu-item:nth-child(1) {
+            transform: rotate(0deg) translateX(80px) rotate(0deg);
+        }
+
+        .menu-item:nth-child(2) {
+            transform: rotate(90deg) translateX(80px) rotate(-90deg);
+        }
+
+        .menu-item:nth-child(3) {
+            transform: rotate(180deg) translateX(80px) rotate(-180deg);
+        }
+
+        .menu-item:nth-child(4) {
+            transform: rotate(270deg) translateX(80px) rotate(-270deg);
+        }
+
+        .selected-page {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background-color: white;
+            border: 4px solid #6a0dad;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            text-align: center;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex-grow: 1;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            justify-items: center;
+            align-items: center;
+        }
+
+        .content-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-box {
+            width: 400px;
+            height: 300px;
+            background-color: #6a0dad;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3em;
+            border-radius: 10px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .page-box .text {
+            z-index: 1;
+        }
+
+        .page-box:hover {
+            background-color: #8e2ec2;
+        }
+
+        .image-box {
+            width: 400px;
+            height: 300px;
+            background-color: #b19cd9;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: absolute;
+            z-index: 0;
+        }
+
+        .image-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .rotation-buttons {
+            position: absolute;
+            bottom: -50px;
+            display: flex;
+            justify-content: space-between;
+            width: 80%;
+        }
+
+        .rotation-buttons button {
+            background-color: #6a0dad;
+            color: white;
+            font-size: 1em;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .rotation-buttons button:hover {
+            background-color: #8e2ec2;
+        }
+
+    </style>
+    <script src="https://code.responsivevoice.org/responsivevoice.js?key=5aYa3Ei1"></script></5aYa3Ei1> <!-- Add ResponsiveVoice -->
+</head>
+
+<body>
+    <!-- Preloader (hidden initially) -->
+    <div id="preloader" class="preloader">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <h1>Purplex</h1>
+        <div class="login-options">
+            <a href="login.html">Login</a>
+            <a href="signup.html">Sign Up</a>
+        </div>
+    </header>
+
+    <div class="main-layout">
+        <!-- Circular Menu -->
+        <div class="menu-container">
+            <div class="circular-menu-container">
+                <div class="circular-menu" id="menu">
+                    <div class="menu-item" data-page="Page 1" onclick="speakPage('Page 1')">1</div>
+                    <div class="menu-item" data-page="Page 2" onclick="speakPage('Page 2')">2</div>
+                    <div class="menu-item" data-page="Page 3" onclick="speakPage('Page 3')">3</div>
+                    <div class="menu-item" data-page="Page 4" onclick="speakPage('Page 4')">4</div>
+                </div>
+                <div class="selected-page" id="selected-page">1</div>
+                <div class="rotation-buttons">
+                    <button id="rotate-left">&larr;</button>
+                    <button id="rotate-right">&rarr;</button>
+                </div>
+            </div>
+
+        </div>
+        
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <div class="content-wrapper">
+                <div class="page-box" id="page1" onclick="showPreloaderAndRedirect('Frog.html')">
+                    <div class="text">Frog-Frenzy</div>
+                </div>
+                <div class="image-box">
+                    <img src="img/Frog.jpeg" alt="Page 1 Image">
+                </div>
+            </div>
+
+            <div class="content-wrapper">
+                <div class="page-box" id="page2" onclick="showPreloaderAndRedirect('Maze.html')">
+                    <div class="text">Pac-maze</div>
+                </div>
+                <div class="image-box">
+                    <img src="img/pacman.jpeg" alt="Page 2 Image">
+                </div>
+            </div>
+
+            <div class="content-wrapper">
+                <div class="page-box" id="page3" onclick="showPreloaderAndRedirect('Trivia.html')">
+                    <div class="text">PuzzleMaster</div>
+                </div>
+                <div class="image-box">
+                    <img src="img/Trivia.jpeg" alt="Page 3 Image">
+                </div>
+            </div>
+
+            <div class="content-wrapper">
+                <div class="page-box" id="page4" onclick="showPreloaderAndRedirect('Snake.html')">
+                    <div class="text">Intoxicated-snake</div>
+                </div>
+                <div class="image-box">
+                    <img src="img/Subject.png" alt="Page 4 Image">
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Function to shuffle game positions
+        function shuffleGames() {
+            const mainContent = document.querySelector('.main-content');
+            const games = Array.from(mainContent.children);
+    
+            // Randomize the positions of the games
+            for (let i = games.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [games[i], games[j]] = [games[j], games[i]];
+            }
+    
+            // Append games in the new order
+            mainContent.innerHTML = ''; // Clear current order
+            games.forEach((game) => mainContent.appendChild(game));
+        }
+    
+        // Shuffle games every 2 seconds
+        setInterval(shuffleGames, 2000);
+    </script>
+
+    <script>
+        // Function to show preloader and redirect after short delay
+        function showPreloaderAndRedirect(url) {
+            document.getElementById("preloader").style.visibility = "visible";
+            setTimeout(function() {
+                window.location.href = url;
+            }, 1500); // Wait 1.5 seconds before redirecting
+        }
+
+        // Function to speak page name using ResponsiveVoice
+        function speakPage(pageName) {
+            responsiveVoice.speak("You have selected " + pageName, "UK English Male");
+        }
+    </script>
+</body>
+</html>

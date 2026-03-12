@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sarcastic Trivia Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #3b0a45;
+            color: #f2e1f4;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            flex-direction: column;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #a3a1fc;
+        }
+
+        .score-board {
+            font-size: 1.2rem;
+            margin: 10px;
+        }
+
+        .question-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .question {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .answer-button {
+            background-color: #a3a1fc;
+            color: #3b0a45;
+            font-size: 1.2rem;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            margin: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .answer-button:hover {
+            background-color: #7c7aff;
+        }
+
+        .game-over-message {
+            font-size: 1.5rem;
+            margin-top: 30px;
+            color: #f2e1f4;
+        }
+
+        .sarcasm {
+            color: #ff3b30;
+            font-style: italic;
+        }
+
+        /* Styling for the static image */
+        .static-image {
+          position: fixed;
+          bottom: 20px;
+          right: 20px;
+          width: 200px; /* Adjust width */
+          height: auto; /* Maintain aspect ratio */
+          z-index: 100;
+        }
+
+        /* Styling for the sarcastic message box */
+        .sarcastic-text-box {
+            position: fixed;
+            bottom: 80px; /* Adjust positioning */
+            right: 20px;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px;
+            font-size: 16px;
+            font-family: Arial, sans-serif;
+            border: 2px solid white;
+            visibility: hidden; /* Initially hidden */
+            z-index: 101; /* Ensure it appears on top of the image */
+            transition: visibility 0.5s ease, opacity 0.5s ease; /* Smooth transition */
+        }
+    </style>
+</head>
+<body>
+    <img src="img/Subject.png" alt="Static Decorative" class="static-image">
+    <div class="sarcastic-text-box" id="sarcasticTextBox">
+        Hahahahaha! You're hilarious.
+    </div>
+    <h1>Sarcastic Trivia Game</h1>
+    <div class="score-board">Score: <span id="score">0</span></div>
+    <div class="question-container">
+        <div id="question" class="question"></div>
+        <div id="answers"></div>
+    </div>
+    <div id="game-over" class="game-over-message" style="display: none;"></div>
+
+    <script>
+        const questions = [
+            {
+                question: "What is the capital of France?",
+                answers: ["Paris", "Rome", "Berlin", "Tokyo"],
+                correct: "Paris",
+                sarcasm: "Oh wow, geography genius! Paris is totally in Germany, right?"
+            },
+            {
+                question: "Which planet is known as the Red Planet?",
+                answers: ["Earth", "Mars", "Venus", "Jupiter"],
+                correct: "Mars",
+                sarcasm: "Mars is red, but you seem to be lost in space!"
+            },
+            {
+                question: "Who wrote 'To Kill a Mockingbird'?",
+                answers: ["Harper Lee", "Mark Twain", "J.K. Rowling", "Stephen King"],
+                correct: "Harper Lee",
+                sarcasm: "Mark Twain? Sure, let's just rewrite history while we're at it!"
+            },
+            {
+                question: "What is the largest mammal in the world?",
+                answers: ["Blue Whale", "Elephant", "Giraffe", "Great White Shark"],
+                correct: "Blue Whale",
+                sarcasm: "A shark as the largest mammal? Guess biology was optional for you."
+            },
+            {
+                question: "How many continents are there on Earth?",
+                answers: ["7", "6", "5", "8"],
+                correct: "7",
+                sarcasm: "8 continents? Did we discover a secret one no one told us about?"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        function loadQuestion() {
+            if (currentQuestionIndex >= questions.length) {
+                document.getElementById("game-over").innerText = `Game over! Your final score: ${score}`;
+                document.getElementById("game-over").style.display = "block";
+                return;
+            }
+
+            const question = questions[currentQuestionIndex];
+            document.getElementById("question").innerText = question.question;
+            const answersDiv = document.getElementById("answers");
+            answersDiv.innerHTML = "";
+            question.answers.forEach((answer) => {
+                const button = document.createElement("button");
+                button.className = "answer-button";
+                button.innerText = answer;
+                button.onclick = () => handleAnswer(answer);
+                answersDiv.appendChild(button);
+            });
+        }
+
+        function handleAnswer(answer) {
+            const question = questions[currentQuestionIndex];
+            const sarcasticTextBox = document.getElementById("sarcasticTextBox");
+
+            if (answer === question.correct) {
+                score++;
+                document.getElementById("score").innerText = score;
+                sarcasticTextBox.style.visibility = "hidden"; // Hide sarcasm when the answer is correct
+            } else {
+                sarcasticTextBox.innerText = question.sarcasm; // Set sarcasm message
+                sarcasticTextBox.style.visibility = "visible"; // Show the sarcasm box
+                sarcasticTextBox.style.opacity = 1; // Ensure opacity is set to visible
+                setTimeout(() => {
+                    sarcasticTextBox.style.opacity = 0; // Fade out sarcasm message
+                    setTimeout(() => {
+                        sarcasticTextBox.style.visibility = "hidden"; // Completely hide it after fading out
+                    }, 500); // Wait for the fade-out transition
+                }, 2000);
+            }
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                loadQuestion();
+            }, 2000);
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>

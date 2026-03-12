@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake Game</title>
+    <style>
+        body {
+            margin: 0;
+            background: black;
+            color: white;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        canvas {
+            display: block;
+            background: #111;
+        }
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10;
+            flex-direction: column;
+        }
+        .hidden {
+            display: none;
+        }
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #555;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        #scoreBoard {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        #announcement {
+            margin-top: 20px;
+            font-size: 22px;
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <style>
+        .static-image {
+          position: fixed;
+          bottom: 20px;
+          right: 20px;
+          width: 200px; /* Adjust width */
+          height: auto; /* Maintain aspect ratio */
+          z-index: 100;
+        }
+      </style>
+      <img src="img/Subject.png" alt="Static Decorative" class="static-image">
+    <div id="startOverlay" class="overlay">
+        <h1>Wow, you're playing Snake!</h1>
+        <p>How original. Press Start to play.</p>
+        <button id="startButton">Start Game</button>
+    </div>
+    <div id="scoreBoard">Score: 0</div>
+    <div id="announcement"></div>
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const startOverlay = document.getElementById('startOverlay');
+        const startButton = document.getElementById('startButton');
+        const scoreBoard = document.getElementById('scoreBoard');
+        const announcement = document.getElementById('announcement');
+
+        const gridSize = 20;
+        const width = canvas.width;
+        const height = canvas.height;
+
+        let snake = [{x: 100, y: 100}, {x: 80, y: 100}, {x: 60, y: 100}];
+        let apple = spawnApple();
+        let dx = gridSize;
+        let dy = 0;
+        let direction = 'RIGHT';
+        let speed = 10;
+        let score = 0;
+
+        function spawnApple() {
+            const x = Math.floor(Math.random() * (width / gridSize)) * gridSize;
+            const y = Math.floor(Math.random() * (height / gridSize)) * gridSize;
+            return {x, y};
+        }
+
+        function drawSnake() {
+            ctx.fillStyle = 'green';
+            snake.forEach((part, index) => {
+                if (index === 0) {
+                    drawSnakeFace(part.x, part.y);
+                } else {
+                    ctx.fillRect(part.x, part.y, gridSize, gridSize);
+                }
+            });
+        }
+
+        function drawSnakeFace(x, y) {
+            ctx.fillStyle = 'green';
+            ctx.fillRect(x, y, gridSize, gridSize);
+            ctx.fillStyle = 'white';
+            if (direction === 'RIGHT') {
+                ctx.beginPath();
+                ctx.arc(x + gridSize * 0.75, y + gridSize / 3, 3, 0, Math.PI * 2);
+                ctx.arc(x + gridSize * 0.75, y + gridSize * 2 / 3, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            // Add other directions (similar to above logic)
+        }
+
+        function drawApple() {
+            ctx.fillStyle = 'red';
+            ctx.fillRect(apple.x, apple.y, gridSize, gridSize);
+        }
+
+        function updateGame() {
+            const head = {...snake[0]};
+            head.x += dx;
+            head.y += dy;
+
+            // Collision with apple
+            if (head.x === apple.x && head.y === apple.y) {
+                apple = spawnApple();
+                snake.push({...snake[snake.length - 1]}); // Grow the snake
+                score++;
+                scoreBoard.textContent = `Score: ${score}`; // Update score display
+            } else {
+                snake.pop();
+            }
+
+            snake.unshift(head);
+
+            // Collision with boundaries or itself
+            if (head.x < 0 || head.y < 0 || head.x >= width || head.y >= height ||
+                snake.slice(1).some(part => part.x === head.x && part.y === head.y)) {
+                endGame();
+            }
+        }
+
+        function endGame() {
+            announcement.textContent = `Game Over! Your score: ${score}`;
+            setTimeout(() => {
+                announcement.textContent = '';
+                resetGame();
+            }, 5000);
+        }
+
+        function resetGame() {
+            snake = [{x: 100, y: 100}, {x: 80, y: 100}, {x: 60, y: 100}];
+            apple = spawnApple();
+            dx = gridSize;
+            dy = 0;
+            direction = 'RIGHT';
+            score = 0;
+            scoreBoard.textContent = `Score: ${score}`; // Reset score display
+        }
+
+        function gameLoop() {
+            ctx.clearRect(0, 0, width, height);
+            drawApple();
+            drawSnake();
+            updateGame();
+            setTimeout(gameLoop, 1000 / speed);
+        }
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'ArrowUp' && dy === 0) {
+                dx = 0;
+                dy = -gridSize;
+                direction = 'UP';
+            } else if (event.key === 'ArrowDown' && dy === 0) {
+                dx = 0;
+                dy = gridSize;
+                direction = 'DOWN';
+            } else if (event.key === 'ArrowLeft' && dx === 0) {
+                dx = -gridSize;
+                dy = 0;
+                direction = 'LEFT';
+            } else if (event.key === 'ArrowRight' && dx === 0) {
+                dx = gridSize;
+                dy = 0;
+                direction = 'RIGHT';
+            }
+        });
+
+        startButton.addEventListener('click', () => {
+            startOverlay.classList.add('hidden');
+            gameLoop();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maze Game</title>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background-color: black;
+    }
+    canvas {
+      display: block;
+      border: 1px solid white;
+    }
+
+    /* Styling for the static image */
+    .static-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 10; /* Image z-index */
+      display: flex;
+      align-items: center;
+    }
+
+    .static-image {
+      width: 200px; /* Adjust width */
+      height: auto; /* Maintain aspect ratio */
+    }
+
+    /* Styling for the sarcastic text box */
+    .sarcastic-text-box {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background-color: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 10px;
+      font-size: 16px;
+      font-family: Arial, sans-serif;
+      border: 2px solid white;
+      width: 180px;
+      text-align: center;
+      visibility: hidden; /* Initially hidden */
+      z-index: 20; /* Higher z-index to make sure it overlaps the image */
+    }
+  </style>
+</head>
+<body>
+  <div class="static-container">
+    <img src="img/Subject.png" alt="Static Decorative" class="static-image">
+    <div class="sarcastic-text-box" id="sarcasticTextBox">
+      hahahahaha
+    </div>
+  </div>
+
+  <script>
+    // Define constants
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    document.body.appendChild(canvas);
+
+    const SCREEN_WIDTH = 800;
+    const SCREEN_HEIGHT = 800;
+    const TILE_SIZE = 25;
+    const ROWS = 31;
+    const COLS = 31;
+    const TOTAL_TIME = 30;
+
+    canvas.width = SCREEN_WIDTH;
+    canvas.height = SCREEN_HEIGHT;
+
+    const COLORS = {
+      WHITE: "#FFFFFF",
+      BLACK: "#000000",
+      YELLOW: "#FFFF00",
+      GREEN: "#00FF00",
+      RED: "#FF0000",
+      GREY: "#A9A9A9",
+      DARK_GREY: "#646464",
+      LIGHT_GREY: "#DCDCDC",
+    };
+
+    // Generate maze (same as original code)
+    function generateMaze(rows, cols) {
+      const maze = Array.from({ length: rows }, () => Array(cols).fill("1"));
+      const stack = [];
+      let [startX, startY] = [1, 1];
+
+      maze[startY][startX] = "0";
+      stack.push([startX, startY]);
+
+      const directions = [
+        [0, -2],
+        [0, 2],
+        [-2, 0],
+        [2, 0],
+      ];
+
+      while (stack.length > 0) {
+        const [x, y] = stack[stack.length - 1];
+        let moved = false;
+
+        directions.sort(() => Math.random() - 0.5);
+
+        for (const [dx, dy] of directions) {
+          const nx = x + dx;
+          const ny = y + dy;
+
+          if (
+            nx > 0 &&
+            ny > 0 &&
+            nx < cols - 1 &&
+            ny < rows - 1 &&
+            maze[ny][nx] === "1"
+          ) {
+            maze[ny][nx] = "0";
+            maze[y + dy / 2][x + dx / 2] = "0";
+            stack.push([nx, ny]);
+            moved = true;
+            break;
+          }
+        }
+
+        if (!moved) {
+          stack.pop();
+        }
+      }
+
+      return maze;
+    }
+
+    const maze = generateMaze(ROWS, COLS);
+    const playerPos = { x: 1, y: 1 };
+    const goalPos = { x: COLS - 2, y: ROWS - 2 };
+    maze[goalPos.y][goalPos.x] = "0";
+
+    let startTime = Date.now();
+    let gameWon = false;
+
+    // Draw maze, player, goal (same as original code)
+    function drawMaze() {
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const tile = maze[y][x];
+          const wallX = x * TILE_SIZE;
+          const wallY = y * TILE_SIZE;
+
+          if (tile === "1") {
+            ctx.fillStyle = COLORS.GREY;
+            ctx.fillRect(wallX, wallY, TILE_SIZE, TILE_SIZE);
+
+            // Add shading for 3D effect
+            ctx.fillStyle = COLORS.DARK_GREY;
+            ctx.fillRect(wallX + TILE_SIZE - 5, wallY, 5, TILE_SIZE);
+            ctx.fillStyle = COLORS.LIGHT_GREY;
+            ctx.fillRect(wallX, wallY, TILE_SIZE, 5);
+          } else {
+            ctx.strokeStyle = COLORS.WHITE;
+            ctx.strokeRect(wallX, wallY, TILE_SIZE, TILE_SIZE);
+          }
+        }
+      }
+    }
+
+    function drawPlayer() {
+      ctx.fillStyle = COLORS.YELLOW;
+      ctx.beginPath();
+      ctx.arc(
+        playerPos.x * TILE_SIZE + TILE_SIZE / 2,
+        playerPos.y * TILE_SIZE + TILE_SIZE / 2,
+        TILE_SIZE / 3,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+    }
+
+    function drawGoal() {
+      ctx.fillStyle = COLORS.RED;
+      ctx.fillRect(
+        goalPos.x * TILE_SIZE,
+        goalPos.y * TILE_SIZE,
+        TILE_SIZE,
+        TILE_SIZE
+      );
+    }
+
+    // Display sarcastic end screen
+    function displayOutro(won) {
+      ctx.fillStyle = COLORS.BLACK;
+      ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+
+      const sarcasticTextBox = document.getElementById("sarcasticTextBox");
+
+      if (won) {
+        ctx.fillStyle = COLORS.WHITE;
+        ctx.font = "24px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("Wow, you actually finished the game!", SCREEN_WIDTH / 2, SCREEN_HEIGHT / 3);
+        ctx.fillText("Such an impressive feat...not.", SCREEN_WIDTH / 2, SCREEN_HEIGHT / 3 + 40);
+        ctx.fillText("Now go and do something productive.", SCREEN_WIDTH / 2, SCREEN_HEIGHT / 3 + 80);
+        sarcasticTextBox.style.visibility = "hidden";
+      } else {
+        ctx.fillStyle = COLORS.WHITE;
+        ctx.font = "24px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("Time's up! You failed miserably.", SCREEN_WIDTH / 2, SCREEN_HEIGHT / 3);
+        ctx.fillText("What a surprise. Not.", SCREEN_WIDTH / 2, SCREEN_HEIGHT / 3 + 40);
+        ctx.fillText("Maybe stick to simpler games next time.", SCREEN_WIDTH / 2, SCREEN_HEIGHT / 3 + 80);
+        sarcasticTextBox.style.visibility = "visible";
+      }
+    }
+
+    // Game loop (same as original code)
+    function gameLoop() {
+      ctx.clearRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+
+      const elapsedTime = Math.floor((Date.now() - startTime) / 1000);
+      const remainingTime = TOTAL_TIME - elapsedTime;
+
+      if (remainingTime <= 0 && !gameWon) {
+        displayOutro(false);
+        return;
+      }
+
+      drawMaze();
+      drawGoal();
+      drawPlayer();
+
+      ctx.fillStyle = COLORS.WHITE;
+      ctx.font = "20px Arial";
+      ctx.fillText(`Time Left: ${remainingTime}s`, 10, 20);
+
+      if (playerPos.x === goalPos.x && playerPos.y === goalPos.y && !gameWon) {
+        gameWon = true;
+        displayOutro(true);
+        return;
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    // Handle player movement (same as original code)
+    window.addEventListener("keydown", (e) => {
+      const moves = {
+        ArrowLeft: [-1, 0],
+        ArrowRight: [1, 0],
+        ArrowUp: [0, -1],
+        ArrowDown: [0, 1],
+      };
+
+      if (moves[e.key]) {
+        const [dx, dy] = moves[e.key];
+        const newX = playerPos.x + dx;
+        const newY = playerPos.y + dy;
+
+        if (maze[newY][newX] === "0") {
+          playerPos.x = newX;
+          playerPos.y = newY;
+        }
+      }
+    });
+
+    // Start the game
+    requestAnimationFrame(gameLoop);
+  </script>
+</body>
+</html>
